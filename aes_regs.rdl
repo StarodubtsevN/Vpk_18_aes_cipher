@@ -1,0 +1,193 @@
+property buffer_writes   { type = boolean; component = reg; };
+property wbuffer_trigger { type = ref;     component = reg; };
+property buffer_reads    { type = boolean; component = reg; };
+property rbuffer_trigger { type = ref;     component = reg; };
+
+addrmap aes_regs {
+
+    name = "AES-128 register map";
+    desc = "Регистры ip-блока шифрования AES-128";
+
+    default regwidth = 32;
+
+    reg key_word_t {
+        name = "Слово ключа";
+        desc = "32 бита ключа шифрования. Только запись, при чтении возвращается 0.";
+        field {
+            sw = w;
+            hw = r;
+            swmod = true;
+        } VALUE[31:0] = 32'h00000000;
+    };
+
+    reg {
+        name = "Версия";
+        desc = "Текущая версия ip-блока. 0x0002_0000 = версия 2.0.";
+        field {
+            sw = r;
+            hw = w;
+        } VALUE[31:0] = 32'h00020000;
+    } VERSION @ 0x00;
+
+    reg {
+        name = "Регистр сброса";
+        desc = "Программный сброс подсистемы управления.";
+        field {
+            name = "RST";
+            desc = "1 - управление удерживается в сбросе, 0 - сброс снят.";
+            sw = rw;
+            hw = r;
+        } RST[0:0] = 1'b0;
+    } SOFT_RESET @ 0x04;
+
+    reg {
+        name = "Регистр управления";
+        desc = "Команды ip-блоку.";
+
+        field {
+            name = "START";
+            desc = "Запись 1 запускает шифрование 128 блоков из RAM. Бит самоочищается.";
+            sw = rw;
+            hw = r;
+            singlepulse = true;
+        } START[0:0] = 1'b0;
+
+        field {
+            name = "KEY_LOAD";
+            desc = "Запись 1 запускает расширение ключа из KEY0..KEY3. Бит самоочищается.";
+            sw = rw;
+            hw = r;
+            singlepulse = true;
+        } KEY_LOAD[1:1] = 1'b0;
+    } CONTROL @ 0x08;
+
+    reg {
+        name = "Регистр статуса";
+        desc = "Текущее состояние ip-блока. Только чтение.";
+
+        field {
+            name = "READY";
+            desc = "1 - ключ загружен, блок готов принять START.";
+            sw = r;
+            hw = w;
+        } READY[0:0] = 1'b0;
+
+        field {
+            name = "BUSY";
+            desc = "1 - блок выполняет операцию (расширение ключа или шифрование).";
+            sw = r;
+            hw = w;
+        } BUSY[1:1] = 1'b0;
+
+        field {
+            name = "DONE";
+            desc = "1 - операция завершена. Сбрасывается при новом START или KEY_LOAD.";
+            sw = r;
+            hw = w;
+        } DONE[2:2] = 1'b0;
+
+        field {
+            name = "ERR_ANY";
+            desc = "1 - установлен хотя бы один флаг в регистре ERROR.";
+            sw = r;
+            hw = w;
+        } ERR_ANY[3:3] = 1'b0;
+
+        field {
+            name = "FIFO_EMPTY";
+            desc = "1 - FIFO результатов пуст.";
+            sw = r;
+            hw = w;
+        } FIFO_EMPTY[4:4] = 1'b0;
+
+        field {
+            name = "FULL";
+            desc = "1 - последнее (128-е) слово записано в FIFO, результаты можно читать из DATA_OUT.";
+            sw = r;
+            hw = w;
+        } FULL[5:5] = 1'b0;
+    } STATUS @ 0x0C;
+
+    reg {
+        name = "Регистр флагов ошибок";
+        desc = "Липкие флаги ошибок. Запись 1 сбрасывает соответствующий бит.";
+
+        field {
+            name = "START_WHILE_BUSY";
+            desc = "Команда START получена, пока блок занят.";
+            sw = rw;
+            hw = rw;
+            we = true;
+            onwrite = woclr;
+        } START_WHILE_BUSY[0:0] = 1'b0;
+
+        field {
+            name = "KEY_NOT_LOADED";
+            desc = "Команда START получена, но ключ не был загружен.";
+            sw = rw;
+            hw = rw;
+            we = true;
+            onwrite = woclr;
+        } KEY_NOT_LOADED[1:1] = 1'b0;
+
+        field {
+            name = "WRITE_WHILE_BUSY";
+            desc = "Запись в KEY или DATA_IN, либо KEY_LOAD, пока блок занят.";
+            sw = rw;
+            hw = rw;
+            we = true;
+            onwrite = woclr;
+        } WRITE_WHILE_BUSY[2:2] = 1'b0;
+
+        field {
+            name = "EMPTY_FIFO";
+            desc = "Чтение DATA_OUT при пустом FIFO.";
+            sw = rw;
+            hw = rw;
+            we = true;
+            onwrite = woclr;
+        } EMPTY_FIFO[3:3] = 1'b0;
+
+        field {
+            name = "FIFO_OVERFLOW";
+            desc = "Команда START получена, пока в FIFO остались непрочитанные результаты (переполнение).";
+            sw = rw;
+            hw = rw;
+            we = true;
+            onwrite = woclr;
+        } FIFO_OVERFLOW[4:4] = 1'b0;
+    } ERROR @ 0x10;
+
+    key_word_t KEY0 @ 0x20;
+    key_word_t KEY1 @ 0x24;
+    key_word_t KEY2 @ 0x28;
+    key_word_t KEY3 @ 0x2C;
+
+    reg {
+        name = "Входные данные";
+        desc = "Открытый текст, 128 бит. Четыре записи по 32 бита, последняя - по адресу 0x3C.";
+        regwidth = 128;
+        accesswidth = 32;
+        buffer_writes = true;
+        field {
+            sw = w;
+            hw = r;
+            swmod = true;
+        } VALUE[127:0] = 128'h0;
+    } DATA_IN @ 0x30;
+
+
+    reg {
+        name = "Выходные данные";
+        desc = "Шифртекст, 128 бит. Четыре чтения по 32 бита, начиная с адреса 0x40.";
+        regwidth = 128;
+        accesswidth = 32;
+        buffer_reads = true;
+        field {
+            sw = r;
+            hw = w;
+            swacc = true;
+        } VALUE[127:0] = 128'h0;
+    } DATA_OUT @ 0x40;
+
+};
