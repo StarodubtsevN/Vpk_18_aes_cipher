@@ -1,4 +1,3 @@
-qua/
-RUN_SIM/
-__pycache__/
-
+project/qua/
+project/RUN_SIM/
+project/__pycache__/
