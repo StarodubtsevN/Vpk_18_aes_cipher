@@ -1,11 +1,3 @@
-// ============================================================================
-// aes_last_round - 10-й (последний) раунд конвейера: без MixColumns.
-//
-//   state_in -> SubBytes -> reg -> ShiftRows -> reg -> AddRoundKey -> reg
-//            -> state_out
-//
-// Задержка раунда - 3 такта.
-// ============================================================================
 module aes_last_round (
     input  logic         clk,
     input  logic [127:0] state_in,
