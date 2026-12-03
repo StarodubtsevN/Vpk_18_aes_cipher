@@ -2,22 +2,22 @@ module aes_top #(
     parameter [31:0] VERSION_VAL = 32'h0002_0000
 ) (
     input  logic         i_clk,
-    input  logic         i_rst_n,        // аппаратный сброс, active low
+    input  logic         i_rst_n,        // active low
 
-    avalon_mm_intf.agent s_avalon,       // шина Avalon-MM (Nios / тестбенч)
+    avalon_mm_intf.agent s_avalon,       // Avalon-MM (Nios / tb)
 
-    output logic         o_fifo_empty,   // для светодиодов и отладки
+    output logic         o_fifo_empty, 
     output logic         o_fifo_full
 );
 
     // ------------------------------------------------------------------------
-    // Сбросы
+    // Resets
     // ------------------------------------------------------------------------
     logic rst_hw_n_s1;
     logic rst_hw_n_s2;
-    logic rst_regs;        // active high -> регистровое пространство
-    logic soft_reset;      // из регистра SOFT_RESET
-    logic rst_core;        // active high: логика управления
+    logic rst_regs;        // active high -> register space
+    logic soft_reset;      // from the SOFT_RESET register
+    logic rst_core;        // active high: control logic
 
     always_ff @(posedge i_clk) begin
         rst_hw_n_s1 <= i_rst_n;
@@ -31,9 +31,9 @@ module aes_top #(
     end
 
     // ------------------------------------------------------------------------
-    // Сигналы
+    // Signals between registers, control, core, RAM, FIFO
     // ------------------------------------------------------------------------
-    // регистры <-> управление
+
     logic [127:0] key;
     logic         key_wr;
     logic [127:0] data_in;
@@ -51,7 +51,6 @@ module aes_top #(
     logic         err_empty_fifo;
     logic         err_fifo_overflow;
 
-    // управление <-> ядро, RAM, FIFO
     logic         key_load;
     logic         key_ready;
     logic         core_valid;
@@ -70,7 +69,7 @@ module aes_top #(
     assign o_fifo_full  = fifo_full;
 
     // ------------------------------------------------------------------------
-    // Регистровое пространство
+    // Register space
     // ------------------------------------------------------------------------
     aes_regs_wrapper #(
         .VERSION_VAL (VERSION_VAL)
@@ -100,7 +99,7 @@ module aes_top #(
     );
 
     // ------------------------------------------------------------------------
-    // Управление
+    // Control
     // ------------------------------------------------------------------------
     aes_ctrl ctrl_inst (
         .clk                  (i_clk),
@@ -130,7 +129,7 @@ module aes_top #(
     );
 
     // ------------------------------------------------------------------------
-    // RAM: порт A пишет DATA_IN, порт B читает (латентность 1 такт)
+    // RAM: port A writes DATA_IN, port B reads (latency: 1 clock cycle)
     // ------------------------------------------------------------------------
     ram #(
         .DATA_WIDTH (128),
@@ -145,7 +144,7 @@ module aes_top #(
     );
 
     // ------------------------------------------------------------------------
-    // Ядро шифрования (потоковое, латентность 40 тактов)
+    // Encryption core (streaming, latency: 40 clock cycles)
     // ------------------------------------------------------------------------
     aes_core core_inst (
         .clk       (i_clk),
@@ -160,7 +159,7 @@ module aes_top #(
     );
 
     // ------------------------------------------------------------------------
-    // FIFO (First Word Fall Through): результаты ядра
+    // FIFO (First Word Fall Through): results of the core
     // ------------------------------------------------------------------------
     fifo_fwft #(
         .DATA_WIDTH (128),

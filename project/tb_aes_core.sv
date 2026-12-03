@@ -2,8 +2,8 @@
 
 module tb_aes_core;
 
-    localparam int N       = 128;   // число блоков (глубина RAM)
-    localparam int LATENCY = 40;    // ожидаемая задержка конвейера, такты
+    localparam int N       = 128;   // number of blocks (RAM depth)
+    localparam int LATENCY = 40;    // expected latency of the pipeline, cycles
     localparam logic [127:0] KEY = 128'h000102030405060708090a0b0c0d0e0f;
 
     logic         clk;
@@ -40,36 +40,36 @@ module tb_aes_core;
         .o_data   (o_data)
     );
 
-    // Тактовый сигнал 100 МГц
+    // Clock signal 100 MHz
     initial begin
         clk = 1'b0;
         forever #5 clk = ~clk;
     end
 
-    // Сторожевой таймер: если тест завис, выходим
+    // Watchdog timer: if test hangs, exit
     initial begin
         #400000;
         $display("TIMEOUT: test hung");
         $finish;
     end
 
-    // Загрузка данных из файлов
+    // Loading data from files
     initial begin
         $readmemh("memfile.dat",  plain_mem);
         $readmemh("expected.dat", exp_mem);
     end
 
     // ------------------------------------------------------------------
-    // Монитор: на каждом фронте смотрит входы и выходы ядра.
-    // Значения читаются до обновления регистров ядра.
+    // Monitor: on each clock edge, it checks the inputs and outputs of the core.
+    // Values are read before the core registers are updated.
     // ------------------------------------------------------------------
     always @(posedge clk) begin
         if (!rst) begin
             if (i_valid && (t_first_in < 0))
                 t_first_in = cycle;
 
-            // Состояние после раундов 0..9 для первого блока.
-            // st[r] становится валидным через (1 + 4*r) тактов после входа.
+            // State after rounds 0..9 for the first block.
+            // st[r] becomes valid after (1 + 4*r) cycles from the input.
             if (trace_en && (t_first_in >= 0)) begin
                 for (r = 0; r <= 9; r = r + 1)
                     if ((cycle - t_first_in) == (1 + 4*r))
@@ -99,10 +99,10 @@ module tb_aes_core;
     end
 
     // ------------------------------------------------------------------
-    // Задачи
+    // Tasks
     // ------------------------------------------------------------------
 
-    // Подать один блок на один такт
+    // Send one block on one clock cycle
     task automatic send_block(input logic [127:0] d);
         begin
             i_valid = 1'b1;
@@ -111,7 +111,7 @@ module tb_aes_core;
         end
     endtask
 
-    // Пауза на n тактов: valid = 0, на i_data мусор
+    // Pause for n cycles: valid = 0, i_data is garbage
     task automatic idle(input int n);
         begin
             i_valid = 1'b0;
@@ -122,7 +122,7 @@ module tb_aes_core;
         end
     endtask
 
-    // Проверка итогов фазы
+    // Check phase results
     task automatic check_phase(input string name);
         begin
             if (out_cnt != N) begin
@@ -141,7 +141,7 @@ module tb_aes_core;
     endtask
 
     // ------------------------------------------------------------------
-    // Основной сценарий
+    // Main test scenario
     // ------------------------------------------------------------------
     initial begin
         errors      = 0;
@@ -156,11 +156,11 @@ module tb_aes_core;
         i_valid     = 1'b0;
         i_data      = 128'd0;
 
-        // Сброс
+        // Reset
         repeat (4) @(posedge clk);
         #1 rst = 1'b0;
 
-        // Загрузка ключа: импульс key_load, ждём key_ready
+        // Key loading: pulse key_load, wait for key_ready
         @(posedge clk); #1;
         key      = KEY;
         key_load = 1'b1;
@@ -170,7 +170,7 @@ module tb_aes_core;
         @(posedge clk); #1;
         $display("Key loaded, key_ready = 1");
 
-        // Фаза 1: 128 блоков подряд
+        // Phase 1: 128 blocks back-to-back
         $display("--- Phase 1: 128 blocks back-to-back ---");
         out_cnt     = 0;
         t_first_in  = -1;
@@ -184,7 +184,7 @@ module tb_aes_core;
         trace_en = 1'b0;
         check_phase("Phase 1");
 
-        // Фаза 2: те же блоки с паузами
+        // Phase 2: the same blocks with gaps
         $display("--- Phase 2: 128 blocks with gaps ---");
         out_cnt     = 0;
         t_first_in  = -1;

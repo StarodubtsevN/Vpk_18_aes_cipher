@@ -5,10 +5,10 @@ from pathlib import Path
 
 import aes_ref
 
-N = 128                                              # число блоков (глубина RAM)
-KEY = 0x000102030405060708090A0B0C0D0E0F             # ключ из тестбенча
-FIRST = 0x00112233445566778899AABBCCDDEEFF           # открытый текст из тестбенча
-FIRST_EXPECTED = 0x69C4E0D86A7B0430D8CDB78070B4C55A  # эталон FIPS-197 C.1
+N = 128                                              # number of blocks (RAM depth)
+KEY = 0x000102030405060708090A0B0C0D0E0F             # key from the testbench
+FIRST = 0x00112233445566778899AABBCCDDEEFF           # plaintext from the testbench
+FIRST_EXPECTED = 0x69C4E0D86A7B0430D8CDB78070B4C55A  # reference FIPS-197 C.1
 
 
 def main():

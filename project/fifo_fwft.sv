@@ -1,15 +1,15 @@
 module fifo_fwft #(
     parameter DATA_WIDTH = 32,
-    parameter DEPTH = 56         // должна быть степенью двойки (32, 64, 128, 256 ...)
+    parameter DEPTH = 56         
 )(
-    input  logic                  i_clk,     // Рабочая частота
-    input  logic                  i_rst,     // Сигнал сброса (активный высокий для внутренних модулей)
-    input  logic                  i_wr_en,   // Разрешение записи (заводится с o_valid конвейера)
-    input  logic [DATA_WIDTH-1:0] i_wr_data, // Входные данные (с o_data конвейера)
-    input  logic                  i_rd_en,   // Разрешение чтения
-    output logic [DATA_WIDTH-1:0] o_data,    // Выходные данные FIFO
-    output logic                  o_empty,   // Флаг пустой памяти
-    output logic                  o_full     // Флаг заполненной памяти
+    input  logic                  i_clk,      
+    input  logic                  i_rst,     // Reset signal (active high for internal modules)
+    input  logic                  i_wr_en,   // Write enable (driven from o_valid of the pipeline)
+    input  logic [DATA_WIDTH-1:0] i_wr_data, // Input data (from o_data of the pipeline)
+    input  logic                  i_rd_en,   // Read enable
+    output logic [DATA_WIDTH-1:0] o_data,    // Output data FIFO
+    output logic                  o_empty,   // Empty flag
+    output logic                  o_full     // Full flag
 );
 
     function integer clog2(input integer v);
@@ -44,10 +44,10 @@ module fifo_fwft #(
         end
     end
 
-    // Особенность FWFT: данные на выходе доступны асинхронно/комбинаторно по текущему адресу чтения
+    // A key feature of FWFT is that output data is available asynchronously/combinatorially at the current read address.
     assign o_data  = mem[rd_ptr[ADDR_W-1:0]];
 
-    // Формирование флагов состояния FIFO
+    // Formation of FIFO status flags
     assign o_empty = (wr_ptr == rd_ptr);
     assign o_full  = (wr_ptr[ADDR_W] != rd_ptr[ADDR_W]) &&
                      (wr_ptr[ADDR_W-1:0] == rd_ptr[ADDR_W-1:0]);

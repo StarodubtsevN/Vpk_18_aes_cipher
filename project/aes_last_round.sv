@@ -5,11 +5,11 @@ module aes_last_round (
     output logic [127:0] state_out
 );
 
-    logic [127:0] sub_out;      // выход SubBytes
-    logic [127:0] sub_q;        // после регистра SubBytes
-    logic [127:0] shift_out;    // выход ShiftRows
-    logic [127:0] shift_q;      // после регистра ShiftRows
-    logic [127:0] ark_out;      // выход AddRoundKey
+    logic [127:0] sub_out;      
+    logic [127:0] sub_q;        
+    logic [127:0] shift_out;    
+    logic [127:0] shift_q;      
+    logic [127:0] ark_out;
 
     sub_bytes   u_sub_bytes   (.in(state_in), .out(sub_out));
     pipe_reg #(.W(128)) u_reg_sub   (.clk(clk), .d(sub_out),   .q(sub_q));

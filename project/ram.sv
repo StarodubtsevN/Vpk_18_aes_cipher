@@ -9,7 +9,7 @@ module ram # (
     input  logic [ADDR_WIDTH-1:0]   address_b,
     output logic [DATA_WIDTH-1:0]   q_b
 );
-    // M9K реализация
+    // M9K implementation
     (* ramstyle = "M9K" *) logic [DATA_WIDTH-1:0] ram_block [0:(1<<ADDR_WIDTH)-1];
 
     initial $readmemh("RUN_SIM/memfile.dat", ram_block);

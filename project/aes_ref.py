@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# --- Векторы из тестбенча (ключ, открытый текст, ожидаемый шифртекст) ------
+# --- Vectors from the testbench (key, plaintext, expected ciphertext) ------
 VECTORS = [
     ("FIPS-197 C.1",
      0x000102030405060708090a0b0c0d0e0f,
@@ -11,7 +11,7 @@ VECTORS = [
      0x3925841d02dc09fbdc118597196a0b32),
 ]
 
-# --- S-box: считаем по определению, без таблицы ----------------------------
+# --- S-box: calculate using the definition, without a table ----------------------------
 def gmul(a, b):
     """Умножение в GF(2^8) с полиномом x^8 + x^4 + x^3 + x + 1."""
     p = 0
@@ -45,7 +45,7 @@ def make_sbox():
 
 SBOX = make_sbox()
 
-# --- Работа с 128-битным числом как с 16 байтами (байт 0 - старший) --------
+# --- Working with a 128-bit number as 16 bytes (byte 0 - most significant) --------
 def to_bytes(x):
     return [(x >> (120 - 8 * i)) & 0xFF for i in range(16)]
 
@@ -55,7 +55,7 @@ def from_bytes(b):
         x = (x << 8) | v
     return x
 
-# --- Преобразования раунда -------------------------------------------------
+# --- Round transformations -------------------------------------------------
 def sub_bytes(state):
     return [SBOX[b] for b in state]
 
@@ -83,7 +83,7 @@ def mix_columns(state):
 def add_round_key(state, round_key):
     return [s ^ k for s, k in zip(state, round_key)]
 
-# --- Расширение ключа ------------------------------------------------------
+# --- Key expansion ------------------------------------------------------
 def key_expansion(key):
     """Возвращает список из 11 раундовых ключей (каждый - 16 байт)."""
     kb = to_bytes(key)
@@ -99,7 +99,7 @@ def key_expansion(key):
         w.append([a ^ b for a, b in zip(w[i - 4], t)])
     return [sum(w[4 * r: 4 * r + 4], []) for r in range(11)]
 
-# --- Шифрование одного блока -----------------------------------------------
+# --- Encryption of a single block -----------------------------------------------
 def encrypt(key, plaintext, verbose=True):
     round_keys = key_expansion(key)
     if verbose:
@@ -121,7 +121,7 @@ def encrypt(key, plaintext, verbose=True):
 
     return from_bytes(state)
 
-# --- Основная часть --------------------------------------------------------
+# --- Main --------------------------------------------------------
 if __name__ == "__main__":
     all_ok = True
     for name, key, plaintext, expected in VECTORS:

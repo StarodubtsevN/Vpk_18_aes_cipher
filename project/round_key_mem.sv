@@ -1,25 +1,25 @@
 module round_key_mem (
     input  logic         clk,
 
-    // порт записи (со стороны key_schedule)
+    // port for writing (from key_schedule)
     input  logic         we,
     input  logic [3:0]   waddr,
     input  logic [127:0] wdata,
 
-    // порт чтения (со стороны aes_core)
+    // port for reading (from aes_core)
     input  logic [3:0]   raddr,
     output logic [127:0] rdata
 );
 
     logic [127:0] mem [0:10];
 
-    // Запись в память
+    // Writing to memory
     always_ff @(posedge clk) begin
         if (we)
             mem[waddr] <= wdata;
     end
 
-    // Выходной регистр чтения: rdata
+    // Read output register: rdata
     always_ff @(posedge clk) begin
         rdata <= mem[raddr];
     end

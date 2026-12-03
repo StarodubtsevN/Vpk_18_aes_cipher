@@ -5,7 +5,7 @@ module shift_rows (
 
     logic [7:0] state [0:15];
 
-    // Разбиваем вход на 16 байт
+    // Split the input into 16-byte chunks
     assign state[0]  = in[127:120];
     assign state[1]  = in[119:112];
     assign state[2]  = in[111:104];
@@ -26,25 +26,25 @@ module shift_rows (
     assign state[14] = in[15:8];
     assign state[15] = in[7:0];
 
-    // Столбец 0 на выходе
-    assign out[127:120] = state[0];    // строка 0: без сдвига
-    assign out[119:112] = state[5];    // строка 1: берём из столбца 1
-    assign out[111:104] = state[10];   // строка 2: берём из столбца 2
-    assign out[103:96]  = state[15];   // строка 3: берём из столбца 3
+    // Column 0 on output
+    assign out[127:120] = state[0];    // Row 0: no shift
+    assign out[119:112] = state[5];    // Row 1: take from column 1
+    assign out[111:104] = state[10];   // Row 2: take from column 2
+    assign out[103:96]  = state[15];   // Row 3: take from column 3
 
-    // Столбец 1 на выходе
+    // Column 1 on output
     assign out[95:88]   = state[4];
     assign out[87:80]   = state[9];
     assign out[79:72]   = state[14];
     assign out[71:64]   = state[3];
 
-    // Столбец 2 на выходе
+    // Column 2 on output
     assign out[63:56]   = state[8];
     assign out[55:48]   = state[13];
     assign out[47:40]   = state[2];
     assign out[39:32]   = state[7];
 
-    // Столбец 3 на выходе
+    // Column 3 on output
     assign out[31:24]   = state[12];
     assign out[23:16]   = state[1];
     assign out[15:8]    = state[6];

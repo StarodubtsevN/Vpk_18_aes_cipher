@@ -2,11 +2,11 @@
 
 module tb_aes_top;
 
-    localparam int CLK_PERIOD = 20;       // 50 МГц, как CLOCK_50 на DE2-115
-    localparam int N          = 128;      // слов в RAM и FIFO
+    localparam int CLK_PERIOD = 20;       // 50 MHz, as CLOCK_50 on the DE0-Nano
+    localparam int N          = 128;      // words in RAM and FIFO
     localparam [127:0] KEY    = 128'h000102030405060708090a0b0c0d0e0f;
 
-    // Байтовые адреса регистров
+    // Byte addresses of registers
     localparam [31:0] ADDR_VERSION    = 32'h00;
     localparam [31:0] ADDR_SOFT_RESET = 32'h04;
     localparam [31:0] ADDR_CONTROL    = 32'h08;
@@ -33,7 +33,7 @@ module tb_aes_top;
     localparam [31:0] ER_ALL              = 32'h1F;
 
     // ------------------------------------------------------------------------
-    // Тактирование, сброс, шина, DUT
+    // Clocking, reset, bus, DUT
     // ------------------------------------------------------------------------
     logic clk   = 1'b0;
     logic rst_n = 1'b0;
@@ -63,7 +63,7 @@ module tb_aes_top;
         avs.byteenable = 4'hF;
     end
 
-    // Данные из файлов
+    // Data from files
     logic [127:0] plain_mem [0:N-1];
     logic [127:0] exp_mem   [0:N-1];
 
@@ -73,7 +73,7 @@ module tb_aes_top;
     end
 
     // ------------------------------------------------------------------------
-    // Счётчики
+    // Counters
     // ------------------------------------------------------------------------
     int n_pass   = 0;
     int n_fail   = 0;
@@ -105,8 +105,8 @@ module tb_aes_top;
     endtask
 
     // ------------------------------------------------------------------------
-    // Шина Avalon-MM (ведущий). Запрос выставляется по спадающему фронту,
-    // готовность и ответы читаются за 1 нс до переднего фронта.
+    // Avalon-MM bus (master). The request is asserted on the falling edge of the clock,
+    // and the ready and response are read 1 ns before the rising edge.
     // ------------------------------------------------------------------------
     task automatic bus_write(input [31:0] addr, input [31:0] data);
         int waits;
@@ -199,7 +199,7 @@ module tb_aes_top;
     endtask
 
     // ------------------------------------------------------------------------
-    // Операции ПО
+    // ПО operations
     // ------------------------------------------------------------------------
     task automatic write_key(input [127:0] k);
         int i;
@@ -209,7 +209,7 @@ module tb_aes_top;
         end
     endtask
 
-    // Одно 128-битное слово в DATA_IN: 4 записи, младшее слово по младшему адресу
+    // One 128-bit word in DATA_IN: 4 writes, the least significant word at the least significant address
     task automatic write_block(input [127:0] b);
         int i;
         begin
@@ -218,7 +218,7 @@ module tb_aes_top;
         end
     endtask
 
-    // Одно слово из DATA_OUT: 4 чтения, первое извлекает слово из FIFO
+    // One word from DATA_OUT: 4 reads, the first extracts a word from the FIFO
     task automatic read_block(output [127:0] b);
         int i;
         logic [31:0] w;
@@ -230,7 +230,7 @@ module tb_aes_top;
         end
     endtask
 
-    // Опрос STATUS: ждём (STATUS & mask) == value
+    // STATUS polling: wait for (STATUS & mask) == value
     task automatic poll_status(input [31:0] mask, input [31:0] value, input int limit,
                                output logic ok, output [31:0] last);
         int i;
@@ -262,7 +262,7 @@ module tb_aes_top;
         end
     endtask
 
-    // Читает 128 слов и сравнивает с эталоном
+    // Reads 128 words and compares them against a reference
     task automatic read_and_check(input string tag);
         int k;
         int bad;
@@ -292,7 +292,7 @@ module tb_aes_top;
     endtask
 
     // ------------------------------------------------------------------------
-    // Измерения (по спадающему фронту)
+    // Measurements (falling edge)
     // ------------------------------------------------------------------------
     int m_start, m_first_valid, m_last_valid, m_full, m_wr_cnt;
 
@@ -327,7 +327,7 @@ module tb_aes_top;
     endtask
 
     // ------------------------------------------------------------------------
-    // Сценарий
+    // Scenario
     // ------------------------------------------------------------------------
     logic [31:0] v;
     logic        ok;
@@ -483,7 +483,7 @@ module tb_aes_top;
         $stop;
     end
 
-    // Сторожевой таймер
+    // Watchdog timer
     initial begin
         #(CLK_PERIOD * 400000);
         $display("[ERR ] WATCHDOG: test hung (cyc=%0d). Send the log.", cyc);

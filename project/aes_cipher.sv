@@ -13,10 +13,10 @@ module aes_cipher (
 
     localparam int LATENCY = 40;
 
-    logic [127:0] st [0:10];     // состояние после каждого раунда
-    logic [127:0] ark0_out;      // выход начального AddRoundKey
+    logic [127:0] st [0:10];     // state after each round
+    logic [127:0] ark0_out;      // output of the initial AddRoundKey
 
-    // Начальный AddRoundKey с Key[0] и регистр
+    // Initial AddRoundKey with Key[0] and the register
     add_round_key u_ark0 (
         .state_in (i_data),
         .round_key(round_keys[127:0]),
@@ -24,7 +24,6 @@ module aes_cipher (
     );
     pipe_reg #(.W(128)) u_reg0 (.clk(clk), .d(ark0_out), .q(st[0]));
 
-    // Раунды 1..9
     genvar r;
     generate
         for (r = 1; r <= 9; r = r + 1) begin : round_gen
@@ -37,7 +36,6 @@ module aes_cipher (
         end
     endgenerate
 
-    // Раунд 10 (без MixColumns)
     aes_last_round u_last_round (
         .clk      (clk),
         .state_in (st[9]),
@@ -47,7 +45,6 @@ module aes_cipher (
 
     assign o_data = st[10];
 
-    // Линия valid: LATENCY регистров, как и у данных
     valid_delay #(.N(LATENCY)) u_valid_delay (
         .clk    (clk),
         .rst    (rst),

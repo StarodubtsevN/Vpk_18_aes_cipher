@@ -6,7 +6,7 @@ module aes_regs_wrapper #(
 
     avalon_mm_intf.agent  s_avalon,
 
-    // из регистров
+    // from the registers
     output logic          o_soft_reset,
     output logic          o_cmd_key_load,
     output logic          o_cmd_start,
@@ -16,21 +16,21 @@ module aes_regs_wrapper #(
     output logic          o_data_in_wr,
     output logic          o_data_out_rd,
 
-    // в регистры: статус
+    // to registers: status
     input  logic          i_ready,
     input  logic          i_busy,
     input  logic          i_done,
     input  logic          i_fifo_empty,
     input  logic          i_full,
 
-    // в регистры: ошибки (импульсы)
+    // into registers: errors (pulses)
     input  logic          i_err_start_busy,
     input  logic          i_err_key_not_loaded,
     input  logic          i_err_write_busy,
     input  logic          i_err_empty_fifo,
     input  logic          i_err_fifo_overflow,
 
-    // в регистры: данные
+    // into registers: data
     input  logic [127:0]  i_data_out
 );
 
@@ -48,7 +48,7 @@ module aes_regs_wrapper #(
     );
 
     // ------------------------------------------------------------------------
-    // Из регистров
+    // from the registers
     // ------------------------------------------------------------------------
     assign o_soft_reset   = hwif_out.SOFT_RESET.RST.value;
     assign o_cmd_key_load = hwif_out.CONTROL.KEY_LOAD.value;
@@ -67,7 +67,7 @@ module aes_regs_wrapper #(
     assign o_data_out_rd = hwif_out.DATA_OUT.VALUE.swacc;
 
     // ------------------------------------------------------------------------
-    // В регистры
+    // to registers
     // ------------------------------------------------------------------------
     assign err_any = hwif_out.ERROR.START_WHILE_BUSY.value |
                      hwif_out.ERROR.KEY_NOT_LOADED.value   |

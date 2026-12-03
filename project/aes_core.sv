@@ -2,16 +2,16 @@ module aes_core (
     input  logic         clk,
     input  logic         rst,
 
-    // загрузка ключа
+    // key loading
     input  logic         key_load,
     input  logic [127:0] key,
     output logic         key_ready,
 
-    // входной поток блоков
+    // input stream of blocks
     input  logic         i_valid,
     input  logic [127:0] i_data,
 
-    // выходной поток блоков
+    // output stream of blocks
     output logic         o_valid,
     output logic [127:0] o_data
 );

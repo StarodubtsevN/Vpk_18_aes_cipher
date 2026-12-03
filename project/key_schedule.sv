@@ -2,11 +2,11 @@ module key_schedule (
     input  logic         clk,
     input  logic         rst,
 
-    input  logic         start,      // импульс: начать расширение ключа
-    input  logic [127:0] key,        // исходный ключ
-    output logic         ready,      // 1 - все раундовые ключи записаны в память
+    input  logic         start,      // pulse: start key expansion
+    input  logic [127:0] key,        // original key
+    output logic         ready,      // 1 - all round keys are written to memory
 
-    // порт записи в память раундовых ключей
+    // port for writing round keys to memory
     output logic         mem_we,
     output logic [3:0]   mem_waddr,
     output logic [127:0] mem_wdata
@@ -18,37 +18,37 @@ module key_schedule (
         OP_STEP = 2'd2
     } op_t;
 
-    op_t         op;                 // текущий режим работы
+    op_t         op;                 // current operating mode
 
-    logic        running;            // идёт расширение
-    logic [5:0]  i;                  // номер вычисляемого слова W[i], 4..43
-    logic        last_word;          // 1, когда считается последнее слово W[43]
+    logic        running;            // key expansion is in progress
+    logic [5:0]  i;                  // index of the word being computed W[i], 4..43
+    logic        last_word;          // 1, when the last word W[43] is being computed
 
-    logic [31:0] w0, w1, w2, w3;     // окно: W[i-4], W[i-3], W[i-2], W[i-1]
+    logic [31:0] w0, w1, w2, w3;     // window: W[i-4], W[i-3], W[i-2], W[i-1]
 
     logic [31:0] rot_word;           // RotWord(W[i-1])
     logic [31:0] sub_word;           // SubWord(RotWord(W[i-1]))
     logic [7:0]  rcon;               // Rcon(i/4)
-    logic [31:0] new_word;           // вычисленное W[i]
+    logic [31:0] new_word;           // calculated W[i]
 
     assign last_word = (i == 6'd43);
 
     // ------------------------------------------------------------------
-    // Выбор режима работы
+    // Selection of operating mode
     // ------------------------------------------------------------------
     always_comb begin
         case ({start, running})
-            2'b10:         op = OP_LOAD;    // старт, пока не идёт расширение
-            2'b01, 2'b11:  op = OP_STEP;    // расширение идёт
+            2'b10:         op = OP_LOAD;    // start, as long as there is no expansion underway
+            2'b01, 2'b11:  op = OP_STEP;    // expansion is underway
             default:       op = OP_IDLE;
         endcase
     end
 
     // ------------------------------------------------------------------
-    // Вычисление нового слова
+    // Calculation of the new word
     // ------------------------------------------------------------------
 
-    // RotWord: циклический сдвиг слова влево на байт
+    // RotWord: cyclic shift of the word to the left by one byte
     assign rot_word = {w3[23:0], w3[31:24]};
 
     // SubWord: каждый байт слова через S-box
@@ -57,7 +57,7 @@ module key_schedule (
     sbox sb2 (.in(rot_word[15:8]),  .out(sub_word[15:8]));
     sbox sb3 (.in(rot_word[7:0]),   .out(sub_word[7:0]));
 
-    // Rcon: константы раундов, номер = i/4 (1..10)
+    // Rcon: round constants, index = i/4 (1..10)
     always_comb begin
         case (i[5:2])
             4'd1:    rcon = 8'h01;
@@ -74,7 +74,7 @@ module key_schedule (
         endcase
     end
 
-    // Новое слово W[i]: каждое четвёртое считается с RotWord/SubWord/Rcon
+    // New word W[i]: every fourth word is calculated using RotWord/SubWord/Rcon
     always_comb begin
         case (i[1:0])
             2'b00:   new_word = w0 ^ sub_word ^ {rcon, 24'h000000};
@@ -83,9 +83,9 @@ module key_schedule (
     end
 
     // ------------------------------------------------------------------
-    // Запись в память раундовых ключей:
-    //  - при загрузке: Key[0] = исходный ключ
-    //  - когда посчитано последнее слово раундового ключа (i = 4r+3):
+    // Writing round keys to memory:
+    //  - upon loading: Key[0] = initial key
+    //  - when the last word of a round key has been calculated (i = 4r+3):
     //    Key[r] = {w1, w2, w3, new_word}
     // ------------------------------------------------------------------
     always_comb begin
@@ -116,10 +116,10 @@ module key_schedule (
     end
 
     // ------------------------------------------------------------------
-    // Регистры (один always_ff - один регистр)
+    // Registers (one always_ff - one register)
     // ------------------------------------------------------------------
 
-    // Флаг "идёт расширение"
+    // Flag "expansion is underway"
     always_ff @(posedge clk) begin
         if (rst)
             running <= 1'b0;
@@ -132,7 +132,7 @@ module key_schedule (
         end
     end
 
-    // Флаг "все ключи готовы"
+    // Flag "all keys are ready"
     always_ff @(posedge clk) begin
         if (rst)
             ready <= 1'b0;
@@ -145,7 +145,7 @@ module key_schedule (
         end
     end
 
-    // Счётчик слов
+    // Counter of words
     always_ff @(posedge clk) begin
         if (rst)
             i <= 6'd0;
@@ -158,7 +158,7 @@ module key_schedule (
         end
     end
 
-    // Окно слов: w0 = W[i-4]
+    // Window of words: w0 = W[i-4]
     always_ff @(posedge clk) begin
         if (rst)
             w0 <= 32'd0;
@@ -171,7 +171,7 @@ module key_schedule (
         end
     end
 
-    // Окно слов: w1 = W[i-3]
+    // Window of words: w1 = W[i-3]
     always_ff @(posedge clk) begin
         if (rst)
             w1 <= 32'd0;
@@ -184,7 +184,7 @@ module key_schedule (
         end
     end
 
-    // Окно слов: w2 = W[i-2]
+    // Window of words: w2 = W[i-2]
     always_ff @(posedge clk) begin
         if (rst)
             w2 <= 32'd0;
@@ -197,7 +197,7 @@ module key_schedule (
         end
     end
 
-    // Окно слов: w3 = W[i-1]
+    // Window of words: w3 = W[i-1]
     always_ff @(posedge clk) begin
         if (rst)
             w3 <= 32'd0;

@@ -5,13 +5,13 @@ module aes_round (
     output logic [127:0] state_out
 );
 
-    logic [127:0] sub_out;      // выход SubBytes
-    logic [127:0] sub_q;        // после регистра SubBytes
-    logic [127:0] shift_out;    // выход ShiftRows
-    logic [127:0] shift_q;      // после регистра ShiftRows
-    logic [127:0] mix_out;      // выход MixColumns
-    logic [127:0] mix_q;        // после регистра MixColumns
-    logic [127:0] ark_out;      // выход AddRoundKey
+    logic [127:0] sub_out;      // SubBytes output
+    logic [127:0] sub_q;        // after the SubBytes register
+    logic [127:0] shift_out;    // ShiftRows output
+    logic [127:0] shift_q;      // after the ShiftRows register
+    logic [127:0] mix_out;      // MixColumns output
+    logic [127:0] mix_q;        // after the MixColumns register
+    logic [127:0] ark_out;      // AddRoundKey output
 
     sub_bytes   u_sub_bytes   (.in(state_in), .out(sub_out));
     pipe_reg #(.W(128)) u_reg_sub   (.clk(clk), .d(sub_out),   .q(sub_q));
