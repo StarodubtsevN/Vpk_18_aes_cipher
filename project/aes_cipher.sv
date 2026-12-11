@@ -24,17 +24,15 @@ module aes_cipher (
     );
     pipe_reg #(.W(128)) u_reg0 (.clk(clk), .d(ark0_out), .q(st[0]));
 
-    genvar r;
-    generate
-        for (r = 1; r <= 9; r = r + 1) begin : round_gen
-            aes_round u_round (
-                .clk      (clk),
-                .state_in (st[r-1]),
-                .round_key(round_keys[128*r +: 128]),
-                .state_out(st[r])
-            );
-        end
-    endgenerate
+    aes_round u_round_1 ( .clk( clk ), .state_in( st[0] ), .round_key( round_keys[255:128]   ), .state_out( st[1] ) );
+    aes_round u_round_2 ( .clk( clk ), .state_in( st[1] ), .round_key( round_keys[383:256]   ), .state_out( st[2] ) );
+    aes_round u_round_3 ( .clk( clk ), .state_in( st[2] ), .round_key( round_keys[511:384]   ), .state_out( st[3] ) );
+    aes_round u_round_4 ( .clk( clk ), .state_in( st[3] ), .round_key( round_keys[639:512]   ), .state_out( st[4] ) );
+    aes_round u_round_5 ( .clk( clk ), .state_in( st[4] ), .round_key( round_keys[767:640]   ), .state_out( st[5] ) );
+    aes_round u_round_6 ( .clk( clk ), .state_in( st[5] ), .round_key( round_keys[895:768]   ), .state_out( st[6] ) );
+    aes_round u_round_7 ( .clk( clk ), .state_in( st[6] ), .round_key( round_keys[1023:896]  ), .state_out( st[7] ) );
+    aes_round u_round_8 ( .clk( clk ), .state_in( st[7] ), .round_key( round_keys[1151:1024] ), .state_out( st[8] ) );
+    aes_round u_round_9 ( .clk( clk ), .state_in( st[8] ), .round_key( round_keys[1279:1152] ), .state_out( st[9] ) );
 
     aes_last_round u_last_round (
         .clk      (clk),
