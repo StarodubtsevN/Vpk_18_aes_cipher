@@ -8,7 +8,7 @@
 
 ### Архитектура. 
 
-![alt text](image.png)
+![alt text](/plis/plis_sheme_doble_done.png)
 
 ---
 
@@ -118,12 +118,12 @@ source run_tb_aes_top.do
 ---
 
 Отчет компиляции
-![alt text](image-1.png)
+![alt text](компиляция.png)
 
 ---
 
 Floorplan
-![alt text](image-2.png)
+![alt text](floorplan.png)
 
 ---
 
