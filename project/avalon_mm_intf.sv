@@ -1,6 +1,6 @@
 interface avalon_mm_intf #(
     parameter DATA_WIDTH = 32,
-    parameter ADDR_WIDTH = 32 // Important! Avalon uses word addressing
+    parameter ADDR_WIDTH = 16 // Important! Avalon uses word addressing
 );
     // Command
     logic read;
