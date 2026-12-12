@@ -54,13 +54,9 @@ module aes_regs_wrapper #(
     assign o_cmd_key_load = hwif_out.CONTROL.KEY_LOAD.value;
     assign o_cmd_start    = hwif_out.CONTROL.START.value;
 
-    assign o_key = {hwif_out.KEY3.VALUE.value,
-                    hwif_out.KEY2.VALUE.value,
-                    hwif_out.KEY1.VALUE.value,
-                    hwif_out.KEY0.VALUE.value};
+    assign o_key = {hwif_out.KEY3.VALUE.value, hwif_out.KEY2.VALUE.value, hwif_out.KEY1.VALUE.value, hwif_out.KEY0.VALUE.value};
 
-    assign o_key_wr = hwif_out.KEY0.VALUE.swmod | hwif_out.KEY1.VALUE.swmod |
-                      hwif_out.KEY2.VALUE.swmod | hwif_out.KEY3.VALUE.swmod;
+    assign o_key_wr = hwif_out.KEY0.VALUE.swmod | hwif_out.KEY1.VALUE.swmod | hwif_out.KEY2.VALUE.swmod | hwif_out.KEY3.VALUE.swmod;
 
     assign o_data_in     = hwif_out.DATA_IN.VALUE.value;
     assign o_data_in_wr  = hwif_out.DATA_IN.VALUE.swmod;
@@ -69,11 +65,7 @@ module aes_regs_wrapper #(
     // ------------------------------------------------------------------------
     // to registers
     // ------------------------------------------------------------------------
-    assign err_any = hwif_out.ERROR.START_WHILE_BUSY.value |
-                     hwif_out.ERROR.KEY_NOT_LOADED.value   |
-                     hwif_out.ERROR.WRITE_WHILE_BUSY.value |
-                     hwif_out.ERROR.EMPTY_FIFO.value       |
-                     hwif_out.ERROR.FIFO_OVERFLOW.value;
+    assign err_any = hwif_out.ERROR.START_WHILE_BUSY.value | hwif_out.ERROR.KEY_NOT_LOADED.value | hwif_out.ERROR.WRITE_WHILE_BUSY.value | hwif_out.ERROR.EMPTY_FIFO.value | hwif_out.ERROR.FIFO_OVERFLOW.value;
 
     assign hwif_in.VERSION.VALUE.next     = VERSION_VAL;
 

@@ -49,7 +49,6 @@ module fifo_fwft #(
 
     // Formation of FIFO status flags
     assign o_empty = (wr_ptr == rd_ptr);
-    assign o_full  = (wr_ptr[ADDR_W] != rd_ptr[ADDR_W]) &&
-                     (wr_ptr[ADDR_W-1:0] == rd_ptr[ADDR_W-1:0]);
+    assign o_full  = (wr_ptr[ADDR_W] != rd_ptr[ADDR_W]) && (wr_ptr[ADDR_W-1:0] == rd_ptr[ADDR_W-1:0]);
 
 endmodule
