@@ -22,7 +22,12 @@ module aes_cipher (
         .round_key(round_keys[127:0]),
         .state_out(ark0_out)
     );
-    pipe_reg #(.W(128)) u_reg0 (.clk(clk), .d(ark0_out), .q(st[0]));
+    
+    pipe_reg #(.W(128)) u_reg0 (
+        .clk(clk), 
+        .d(ark0_out), 
+        .q(st[0])
+    );
 
     aes_round u_round_1 ( .clk( clk ), .state_in( st[0] ), .round_key( round_keys[255:128]   ), .state_out( st[1] ) );
     aes_round u_round_2 ( .clk( clk ), .state_in( st[1] ), .round_key( round_keys[383:256]   ), .state_out( st[2] ) );

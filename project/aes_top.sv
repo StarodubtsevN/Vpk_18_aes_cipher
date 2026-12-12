@@ -87,9 +87,6 @@ module aes_top #(
     logic         fifo_full;
     logic [127:0] fifo_data;
 
-    assign o_fifo_empty = fifo_empty;
-    assign o_fifo_full  = fifo_full;
-
     // ------------------------------------------------------------------------
     // Register space
     // ------------------------------------------------------------------------
