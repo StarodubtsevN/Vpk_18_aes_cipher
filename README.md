@@ -8,7 +8,7 @@
 
 ### Архитектура. 
 
-![alt text](/plis/plis_sheme_doble_done.png)
+![alt text](/png/plis_sheme_doble_done.png)
 
 ---
 
