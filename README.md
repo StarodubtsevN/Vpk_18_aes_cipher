@@ -118,12 +118,12 @@ source run_tb_aes_top.do
 ---
 
 Отчет компиляции
-![alt text](компиляция.png)
+![alt text](png/компиляция.png)
 
 ---
 
 Floorplan
-![alt text](floorplan.png)
+![alt text](png/floorplan.png)
 
 ---
 
@@ -289,13 +289,13 @@ Floorplan
 
 # Проверка работы вычислительного блока на плате DE2-115
 
-![alt text](floorpaln_nios.png)
+![alt text](png/floorpaln_nios.png)
 
-![alt text](pin_planer_115.png)
+![alt text](png/pin_planer_115.png)
 
-![alt text](w_d_working.png)
+![alt text](png/w_d_working.png)
 
-![alt text](all_working.png)
+![alt text](png/all_working.png)
 
 Выше представлены изображения floorplan, Pin Planer, окно из NIOS II при дебаге и посылке векторов, описанных ниже, также изображен рисунок, на котором изображена временная диаграмма работы в ModelSim. Рисунки подтверждают факт правильного шифрования и работы блока как на плате, так и локально.
 
