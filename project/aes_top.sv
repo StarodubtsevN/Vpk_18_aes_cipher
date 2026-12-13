@@ -1,31 +1,37 @@
 module aes_top #(
     parameter [31:0] VERSION_VAL = 32'h0002_0000,
     parameter DATA_WIDTH = 32,
-    parameter ADDR_WIDTH = 16 // Important! Avalon uses word addressing
+    parameter ADDR_WIDTH = 16 
 ) (
+
+
     input  logic         i_clk,
     input  logic         i_rst_n,        // active low
 
+    // Command
     input logic i_avalon_read,
     input logic i_avalon_write,
     input logic [ADDR_WIDTH-1:0] i_avalon_address,
     input logic [DATA_WIDTH-1:0] i_avalon_writedata,
     input logic [DATA_WIDTH/8-1:0] i_avalon_byteenable,
 
+    // Response
     output logic o_avalon_waitrequest,
     output logic o_avalon_readdatavalid,
     output logic o_avalon_writeresponsevalid,
     output logic [DATA_WIDTH-1:0] o_avalon_readdata,
-    output logic [1:0] o_avalon_response
+    output logic [1:0] o_avalon_response       // Avalon-MM (Nios / tb)
 
 );
-    avalon_mm_intf #(.DATA_WIDTH(32), .ADDR_WIDTH(16)) avalon_if();
+    
+    avalon_mm_intf #(.ADDR_WIDTH(ADDR_WIDTH), .DATA_WIDTH(DATA_WIDTH)) avalon_if();
 
     assign avalon_if.read = i_avalon_read;
     assign avalon_if.write = i_avalon_write;
     assign avalon_if.address = i_avalon_address;
     assign avalon_if.writedata = i_avalon_writedata;
     assign avalon_if.byteenable = i_avalon_byteenable;
+	 
     assign o_avalon_waitrequest = avalon_if.waitrequest;
     assign o_avalon_readdatavalid = avalon_if.readdatavalid;
     assign o_avalon_writeresponsevalid = avalon_if.writeresponsevalid;
@@ -95,7 +101,7 @@ module aes_top #(
     ) regs_wrapper_inst (
         .clk                  (i_clk),
         .rst                  (rst_regs),
-        .s_avalon             (if_avalon),
+        .s_avalon             (avalon_if),
         .o_soft_reset         (soft_reset),
         .o_cmd_key_load       (cmd_key_load),
         .o_cmd_start          (cmd_start),

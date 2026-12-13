@@ -12,7 +12,7 @@ module ram # (
     // M9K implementation
     (* ramstyle = "M9K" *) logic [DATA_WIDTH-1:0] ram_block [0:(1<<ADDR_WIDTH)-1];
 
-    initial $readmemh("RUN_SIM/memfile.dat", ram_block);
+    initial $readmemh("aes_encr/memfile.dat", ram_block);
 
     always_ff @(posedge clk) begin
         if (wren_a) ram_block[address_a] <= data_a;

@@ -4,7 +4,7 @@ module tb_aes_top;
 
     localparam int CLK_PERIOD = 20;       // 50 MHz, as CLOCK_50 on the DE0-Nano
     localparam int N          = 128;      // words in RAM and FIFO
-    localparam [127:0] KEY    = 128'h000102030405060708090a0b0c0d0e0f;
+    localparam [127:0] KEY    = 128'h2b7e151628aed2a6abf7158809cf4f3c;
 
     // Byte addresses of registers
     localparam [31:0] ADDR_VERSION    = 32'h00;
@@ -42,17 +42,23 @@ module tb_aes_top;
     int cyc = 0;
     always @(posedge clk) cyc <= cyc + 1;
 
-    avalon_mm_intf avs ();
-
-    logic o_fifo_empty;
-    logic o_fifo_full;
+    avalon_mm_intf #(.DATA_WIDTH(32), .ADDR_WIDTH(16)) avs ();
 
     aes_top dut (
-        .i_clk        (clk),
-        .i_rst_n      (rst_n),
-        .s_avalon     (avs),
-        .o_fifo_empty (o_fifo_empty),
-        .o_fifo_full  (o_fifo_full)
+        .i_clk                       (clk),
+        .i_rst_n                     (rst_n),
+
+        .i_avalon_read               (avs.read),
+        .i_avalon_write              (avs.write),
+        .i_avalon_address            (avs.address),
+        .i_avalon_writedata          (avs.writedata),
+        .i_avalon_byteenable         (avs.byteenable),
+
+        .o_avalon_waitrequest        (avs.waitrequest),
+        .o_avalon_readdatavalid      (avs.readdatavalid),
+        .o_avalon_writeresponsevalid (avs.writeresponsevalid),
+        .o_avalon_readdata           (avs.readdata),
+        .o_avalon_response           (avs.response)
     );
 
     initial begin

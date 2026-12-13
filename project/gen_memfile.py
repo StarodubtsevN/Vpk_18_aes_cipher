@@ -4,11 +4,10 @@ import sys
 from pathlib import Path
 
 import aes_ref
-
-N = 128                                              # number of blocks (RAM depth)
-KEY = 0x000102030405060708090A0B0C0D0E0F             # key from the testbench
-FIRST = 0x00112233445566778899AABBCCDDEEFF           # plaintext from the testbench
-FIRST_EXPECTED = 0x69C4E0D86A7B0430D8CDB78070B4C55A  # reference FIPS-197 C.1
+N = 128                                                         # количество блоков в памяти
+KEY            = 0x2b7e151628aed2a6abf7158809cf4f3c             # ключ с платы
+FIRST          = 0x3243f6a8885a308d313198a2e0370734             # data_in
+FIRST_EXPECTED = 0x3925841d02dc09fbdc118597196a0b32             # FIPS-197 Appendix B
 
 
 def main():
