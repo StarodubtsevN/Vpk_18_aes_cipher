@@ -11,17 +11,38 @@ module aes_last_round (
     logic [127:0] shift_q;      
     logic [127:0] ark_out;
 
-    sub_bytes   u_sub_bytes   (.in(state_in), .out(sub_out));
-    pipe_reg #(.W(128)) u_reg_sub   (.clk(clk), .d(sub_out),   .q(sub_q));
+    sub_bytes   u_sub_bytes   (
+        .in(state_in), 
+        .out(sub_out)
+    );
 
-    shift_rows  u_shift_rows  (.in(sub_q),    .out(shift_out));
-    pipe_reg #(.W(128)) u_reg_shift (.clk(clk), .d(shift_out), .q(shift_q));
+    pipe_reg #(.W(128)) u_reg_sub   (
+        .clk(clk), 
+        .d(sub_out),   
+        .q(sub_q)
+    );
+
+    shift_rows  u_shift_rows  (
+        .in(sub_q),    
+        .out(shift_out)
+    );
+
+    pipe_reg #(.W(128)) u_reg_shift (
+        .clk(clk), 
+        .d(shift_out), 
+        .q(shift_q)
+    );
 
     add_round_key u_add_round_key (
         .state_in (shift_q),
         .round_key(round_key),
         .state_out(ark_out)
     );
-    pipe_reg #(.W(128)) u_reg_ark   (.clk(clk), .d(ark_out),   .q(state_out));
+    
+    pipe_reg #(.W(128)) u_reg_ark   (
+        .clk(clk), 
+        .d(ark_out),   
+        .q(state_out)
+    );
 
 endmodule
