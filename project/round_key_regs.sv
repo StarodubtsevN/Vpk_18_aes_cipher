@@ -77,6 +77,18 @@ module round_key_regs (
   end
 
   // Key[0] is in the lowest bits: round_keys[128*r +: 128] = Key[r]
-  assign round_keys = { key_10, key_9, key_8, key_7, key_6, key_5, key_4,  key_3, key_2, key_1, key_0 };
+  assign round_keys = { 
+    key_10, 
+    key_9, 
+    key_8, 
+    key_7, 
+    key_6, 
+    key_5, 
+    key_4,  
+    key_3, 
+    key_2, 
+    key_1, 
+    key_0 
+  };
 
 endmodule
